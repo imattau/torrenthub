@@ -10,6 +10,19 @@ THUB_LIVE=1 python -m pytest tests/test_live_hf.py -s
 
 It mirrors a small public repo and compares every file with a direct download. It has never been run, so its first result is new information.
 
+## Install
+
+| | |
+|---|---|
+| Debian, Ubuntu | `sudo apt install ./torrenthub_<version>_<arch>.deb` |
+| Fedora, RHEL, Rocky | `sudo dnf install ./torrenthub-<version>-1.<arch>.rpm` |
+| Linux, macOS, Windows without root | unpack the `.tar.gz` or `.zip` for your system; it holds `torrenthub` and `git-remote-thub` |
+| Container | `ghcr.io/imattau/torrenthub` |
+| Python | `pip install 'torrenthub[swarm,fast]'` |
+
+The downloads are on the project's releases page, are not code-signed, and come with a `SHA256SUMS` file. What was tested on which system, and how
+to verify and run each, is in `DEPLOY.md` ("Install"). A package does not start anything: you configure the hub, then start it.
+
 ## Run it
 
 ```bash

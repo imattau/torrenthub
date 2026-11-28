@@ -29,6 +29,33 @@ number. The hub tells clients that number, not the one it listens on.
 
 ## Install
 
+Pick the row that fits. Every download is built by `.github/workflows/release.yml`, smoke tested (version, start a hub, probe its swarm, run the MCP server, run the git helper) and, for the packages, installed in the distributions listed. **None of it is code-signed**: check the `SHA256SUMS` file on the release, and expect Windows SmartScreen and macOS Gatekeeper to warn about an unknown publisher (see "Unsigned builds" below).
+
+| You have | Use | Tested on |
+|---|---|---|
+| Debian, Ubuntu | `sudo apt install ./torrenthub_<version>_<arch>.deb` | Debian 12 and 13, Ubuntu 22.04 and 24.04 (amd64), Ubuntu 24.04 (arm64); the service was started on real Ubuntu 24.04 machines of both architectures |
+| Fedora, RHEL, Rocky, Alma | `sudo dnf install ./torrenthub-<version>-1.<arch>.rpm` | Fedora (latest) amd64 and arm64, Rocky 9. **The service was not started on an RPM distribution** (the unit file is the one tested on Ubuntu) |
+| Any Linux, no root | unpack `torrenthub-<version>-linux-<arch>.tar.gz`, run `torrenthub/torrenthub` | built on AlmaLinux 8 (glibc 2.28): Debian 10+, Ubuntu 20.04+, RHEL 8+ and newer. Run on the distributions above |
+| macOS | unpack `torrenthub-<version>-macos-arm64.tar.gz` (Apple silicon, macOS 14+) or `-macos-x86_64.tar.gz` (Intel, macOS 15+) | the smoke test on a GitHub macOS runner of each kind |
+| Windows | unzip `torrenthub-<version>-windows-x86_64.zip`, put the folder on `PATH` | the smoke test on a GitHub Windows runner; see "Windows" below |
+| Docker or Podman | `ghcr.io/imattau/torrenthub:<version>` (published on a release) | amd64 built and run in CI and by hand under rootless Podman; arm64 built, not run |
+| Python | `pip install -c lock/runtime.txt 'torrenthub[swarm,fast,relay]'` | the whole test suite on Linux x86-64 (Python 3.11 and 3.12) and arm64, macOS (Apple silicon and Intel) |
+
+The macOS minimum comes from the libtorrent wheels on PyPI, which are built for macOS 14 (Apple silicon) and 15 (Intel).
+
+**The .deb and .rpm** hold a self-contained build under `/opt/torrenthub` (its own Python and libtorrent, about 90 MB installed), links in
+`/usr/bin`, a hardened systemd unit, the `torrenthub` user, and `/etc/torrenthub/hub.env`. They depend on `git` only. **They start
+nothing**: edit `/etc/torrenthub/hub.env` (`THUB_PUBLIC_URL`, `THUB_ROOTS`), then `sudo systemctl enable --now torrenthub`. Upgrading keeps
+your `hub.env`. Removing the package keeps `/var/lib/torrenthub`, the user and `hub.env` (delete them yourself to purge). The unit runs
+`torrenthub doctor` before the hub starts and refuses to start a hub that is set up wrongly.
+
+**Unsigned builds.** On macOS, a downloaded archive is quarantined: run `xattr -dr com.apple.quarantine torrenthub/` once, or build with
+pip. On Windows, SmartScreen may say the publisher is unknown: choose "More info", "Run anyway", or build with pip. Signing needs a
+certificate (Apple Developer ID and notarisation, a Windows code-signing certificate) that this project does not have; until it does,
+check the SHA-256 against `SHA256SUMS`.
+
+**Windows.** WINDOWS_STATUS
+
 **With pip.** Use the locked versions; they are the ones the tests and the audit ran against (Python 3.12, Linux x86-64).
 
 ```bash
